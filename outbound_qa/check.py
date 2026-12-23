@@ -62,7 +62,7 @@ def check_rows(rows, config, suppressed=frozenset()):
         domain = key.rpartition("@")[2]
         reason = None
 
-        if not EMAIL_OK.match(email):
+        if len(email) > 254 or ".." in email or not EMAIL_OK.match(email):
             reason = "invalid email"
         elif FILE_NAME.search(email):
             reason = "file name scraped as an email"
@@ -98,6 +98,8 @@ def check_rows(rows, config, suppressed=frozenset()):
                 reason = "missing " + ", ".join(missing)
         if not reason and any(re.search(r"\b(TODO|VERIFY|FIXME|XXX)\b|\{\{", str(v or "")) for v in row.values()):
             reason = "leftover instruction text"
+        if not reason and any(str(v or "").startswith(("=", "@")) for v in row.values()):
+            reason = "a cell looks like a spreadsheet formula"
 
         if reason:
             dropped.append({**row, "drop_reason": reason})

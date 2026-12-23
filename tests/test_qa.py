@@ -1,5 +1,8 @@
 import csv
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -49,6 +52,33 @@ class QATest(unittest.TestCase):
     def test_sequence_without_opt_out_is_refused(self):
         with self.assertRaises(ValueError):
             validate({"a": [{"subject": "s", "body": "hello"}]})
+
+
+    def run_tool(self, folder, *extra):
+        return subprocess.run([sys.executable, "-m", "outbound_qa", str(EX / "leads.csv"), "--config",
+                               str(EX / "config.json"), "--out", str(folder), *extra],
+                              cwd=EX.parent, capture_output=True, text=True)
+
+    def test_messy_suppression_entries_still_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s.csv"
+            path.write_text("email\n<mailto:Maya.Lind@fernstudio.example.com>\n\n")
+            result = self.run_tool(tmp, "--suppress", str(path))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("fernstudio", (Path(tmp) / "ready.csv").read_text())
+
+    def test_bad_input_stops_before_anything_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s.csv"
+            path.write_text("address\na@b.example.com\n")
+            out = Path(tmp) / "out"
+            for extra in (["--suppress", str(path)], ["--size", "0"], ["--size", "-1"]):
+                self.assertNotEqual(self.run_tool(out, *extra).returncode, 0)
+            self.assertFalse(out.exists())
+
+    def test_formula_cells_are_dropped(self):
+        row = {**LEADS[0], "company": '=HYPERLINK("http://bad.example")'}
+        self.assertIn("formula", check_rows([row], CONFIG)[1][0]["drop_reason"])
 
 
 if __name__ == "__main__":

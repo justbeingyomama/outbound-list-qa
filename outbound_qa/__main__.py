@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from .check import check_rows, pick_mix
+from .check import check_rows, clean_email, pick_mix
 from .templates import render, validate
 
 
@@ -14,12 +14,25 @@ def read_csv(path):
         return list(csv.DictReader(fh))
 
 
+def read_suppressed(path):
+    """Clean these the same way as leads, or 'mailto:a@b.com' would not block a@b.com."""
+    rows = read_csv(path)
+    if rows and "email" not in rows[0]:
+        sys.exit(f"{path} has no 'email' column. Nothing was written.")
+    return {clean_email(r["email"]).lower() for r in rows if (r["email"] or "").strip()}
+
+
+def safe_cell(value):
+    """Stop a spreadsheet from running scraped text as a formula."""
+    return "'" + value if isinstance(value, str) and value.startswith(("=", "@")) else value
+
+
 def write_csv(path, rows):
     fields = list(dict.fromkeys(k for r in rows for k in r))
     with open(path, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({k: safe_cell(v) for k, v in r.items()} for r in rows)
 
 
 def main():
@@ -30,16 +43,22 @@ def main():
     p.add_argument("--size", type=int, help="batch size for today")
     p.add_argument("--out", default="output")
     a = p.parse_args()
+    if a.size is not None and a.size < 1:
+        p.error("--size must be 1 or more")
 
     config = json.loads(Path(a.config).read_text(encoding="utf-8"))
     rows = read_csv(a.leads)
     if not rows:
         sys.exit("The lead file is empty. Nothing was written.")
+    if "email" not in rows[0]:
+        sys.exit("The lead file has no 'email' column. Nothing was written.")
+    if any(None in r for r in rows):
+        sys.exit("A lead row has more cells than the header. Fix the file first. Nothing was written.")
     sequences = config.get("sequences")
     if sequences:
         validate(sequences)
     # A suppression file that cannot be read stops the run on purpose.
-    suppressed = {r["email"].strip().lower() for path in a.suppress for r in read_csv(path)}
+    suppressed = set().union(*(read_suppressed(path) for path in a.suppress))
 
     kept, dropped, repairs = check_rows(rows, config, suppressed)
     batch = pick_mix(kept, a.size, config["campaign_mix"]) if a.size else kept
