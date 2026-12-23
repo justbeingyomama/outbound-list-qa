@@ -1,0 +1,13 @@
+email,first_name,last_name,full_name,company,campaign,region,observation,signal_date,email_source
+maya.lind@fernstudio.example.com,Maya,Lind,Maya Lind,Fern Studio,new_opening,North,Fern Studio opened a second location this month.,2026-01-12,website
+emailtomas.reyes@oakline.example.com,Tomas,Reyes,Tomas Reyes,Oakline Fitness,hiring,East,Oakline Fitness is hiring two front desk staff.,2026-01-11,website
+priya@saltworks.example.com,there,Nair,Priya Nair,Saltworks Spa,price_change,North,Saltworks Spa changed its membership prices last week.,2026-01-10,website
+info@bluefinch.example.com,Dana,Cole,Dana Cole,Bluefinch Yoga,new_opening,North,Bluefinch Yoga announced a new studio.,2026-01-12,website
+logo@2x.png,Ivo,Marsh,Ivo Marsh,Marsh Barbers,hiring,East,Marsh Barbers posted a stylist role.,2026-01-09,website
+karl.brandt@cedar.example.com,Lena,Ortiz,Lena Ortiz,Cedar Clinic,hiring,East,Cedar Clinic is hiring a coordinator.,2026-01-09,website
+maya.lind@fernstudio.example.com,Maya,Lind,Maya Lind,Fern Studio,hiring,North,Fern Studio is hiring.,2026-01-08,website
+sam.okoro@harbor.example.com,Sam,Okoro,Sam Okoro,Harbor Dance,new_opening,West,Harbor Dance opened a new hall.,2026-01-12,website
+900619.lead.77@relay.example.net,Ana,Silva,Ana Silva,Silva Salon,price_change,North,Silva Salon raised its prices.,2026-01-10,website
+noor.haddad@juniper.example.com,Noor,Haddad,Noor Haddad,Juniper Pilates,new_opening,East,VERIFY opening date,2026-01-12,website
+eli.stone@quarry.example.com,Eli,Stone,Eli Stone,Quarry Climbing,hiring,North,Quarry Climbing is hiring instructors.,2026-01-07,website
+rosa.vega@lumen.example.com,Rosa,Vega,Rosa Vega,Lumen Dental,new_opening,East,Lumen Dental opened on Mill Road.,2026-01-06,crm

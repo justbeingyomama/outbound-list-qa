@@ -1,0 +1,21 @@
+{
+  "required_fields": ["email", "first_name", "company", "campaign", "observation"],
+  "optional_fields_by_campaign": {},
+  "blocked_domains": ["relay.example.net"],
+  "trusted_email_sources": ["crm", "customer_form"],
+  "coverage": {"field": "region", "allowed": ["North", "East"]},
+  "campaign_mix": {"new_opening": 0.5, "hiring": 0.3, "price_change": 0.2},
+  "opt_out": "Not useful? Reply \"no thanks\" and I will not write again.",
+  "sequences": {
+    "new_opening": [
+      {"subject": "{company}'s new location", "body": "Hi {first_name},\n\n{observation}\n\nNew locations often open before the booking page is ready. We set that page up in a week.\n\nWould a sample page for {company} help?\n\n{opt_out}"},
+      {"subject": "a sample for {company}", "body": "Hi {first_name},\n\nI can send a sample page so you can judge the idea in two minutes. Should I?\n\n{opt_out}"}
+    ],
+    "hiring": [
+      {"subject": "your open role", "body": "Hi {first_name},\n\n{observation}\n\nHiring usually means bookings are outgrowing the team. An online booking page can take the calls that slow people down.\n\nWorth a short look?\n\n{opt_out}"}
+    ],
+    "price_change": [
+      {"subject": "{company}'s new prices", "body": "Hi {first_name},\n\n{observation}\n\nA price change is a good time to show customers what they get. Want an example of how others explain theirs?\n\n{opt_out}"}
+    ]
+  }
+}
